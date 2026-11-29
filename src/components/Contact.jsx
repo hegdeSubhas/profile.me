@@ -61,25 +61,20 @@ export default function Contact() {
       if (response.ok && (result.success === 'true' || result.success === true)) {
         setStatus({
           type: 'success',
-          message: `Thank you, ${formData.name}! Your message has been sent directly to ${resumeData.personal.email}.`
+          message: `Message sent! Thank you, ${formData.name} — your message was delivered to ${resumeData.personal.email}.`
         });
         setFormData({ name: '', email: '', subject: '', message: '' });
       } else {
-        throw new Error(result.message || 'Failed to send message.');
+        setStatus({
+          type: 'error',
+          message: result.message || 'Unable to send message right now. Please try again in a moment.'
+        });
       }
     } catch (error) {
       setStatus({
         type: 'error',
-        message: `Could not send automatically (${error.message}). Opening your mail client as a fallback...`
+        message: 'Network error while contacting the mail service. Please check your internet connection and try again.'
       });
-      const mailtoUrl = `mailto:${resumeData.personal.email}?subject=${encodeURIComponent(
-        formData.subject || 'Portfolio Inquiry from ' + formData.name
-      )}&body=${encodeURIComponent(
-        `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
-      )}`;
-      setTimeout(() => {
-        window.location.href = mailtoUrl;
-      }, 1200);
     } finally {
       setIsSubmitting(false);
     }
